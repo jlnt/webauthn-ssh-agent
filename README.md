@@ -116,6 +116,24 @@ Secure Shell relays agent requests to this extension, which offers
 `webauthn-sk-ecdsa-sha2-nistp256@openssh.com` format (see [PROTOCOL.u2f]).
 Keys are bound to the extension's origin.
 
+## Cryptography
+
+For a cryptography inventory:
+
+| Use | Algorithm | Set by |
+|---|---|---|
+| User keys and login signatures | ECDSA, P-256, SHA-256 | OpenSSH: its only key type with a WebAuthn signature format |
+| What a signature covers | SHA-256 of the client data and of the application ID | WebAuthn |
+| Certificates | Any CA key your servers accept, e.g. P-384 or RSA 3072 | Your CA |
+| Server host key check (session binding) | Ed25519, ECDSA or RSA: the server's host key | Your servers |
+| Key exchange, encryption | Not this extension's: Secure Shell's `ssh` | Secure Shell and your servers |
+
+User keys are outside CNSA 1.0 and 2.0, which need P-384 or RSA 3072+, then
+ML-DSA.  That takes a new OpenSSH security key type, in servers, and
+authenticators that support it; OpenSSH's other one (Ed25519) doesn't
+qualify either.  Meanwhile, short-lived certificates from a stronger CA
+limit how long a key is trusted.
+
 ## Development
 
 ```
